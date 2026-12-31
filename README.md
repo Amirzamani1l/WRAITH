@@ -456,6 +456,22 @@ build it, and even that step is fully automated.
 
 ---
 
+## Testing
+
+The pure parsing and ranking logic (vmess decoding, safety scoring, dedup,
+server ranking) has unit tests in [`tests/`](tests/) that need no network
+access and no token:
+
+```bash
+pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
+
+(`pytest` works too, if you prefer it.) The tests use synthetic configs only —
+never put a real token, UUID or vmess link in a test or an issue.
+
+---
+
 ## Contributing
 
 Forks, issues and pull requests are all welcome (see

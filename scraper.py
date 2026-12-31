@@ -68,9 +68,12 @@ def _decode_vmess(link: str, source_repo: str = "") -> Optional[Server]:
         b64 = link[len("vmess://"):]
         b64 += "=" * (-len(b64) % 4)  # fix base64 padding
         data = json.loads(base64.b64decode(b64).decode("utf-8", errors="ignore"))
+        port = int(str(data.get("port", 0)).strip() or 0)
+        if not 1 <= port <= 65535:
+            return None
         return Server(
             add=str(data.get("add", "")).strip(),
-            port=int(str(data.get("port", 0)).strip() or 0),
+            port=port,
             id=str(data.get("id", "")).strip(),
             aid=str(data.get("aid", "0")),
             net=str(data.get("net", "tcp")).strip().lower(),
