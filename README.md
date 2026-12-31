@@ -108,7 +108,7 @@ flowchart LR
     SCR -->|"Server objects"| PRB["prober.py<br/>async TCP ping + rank"]
     PRB -->|"ranked candidates"| VER["verifier.py<br/>real tunnel test"]
     VER -->|"only what carries traffic"| POOL[("verified pool")]
-    POOL --> SUP["supervisor loop<br/>(test.py)"]
+    POOL --> SUP["supervisor loop<br/>(WRAITH.py)"]
     SUP -->|"build config + launch"| XR["xray-core<br/>(xray_manager.py)"]
     XR -->|"SOCKS5 + HTTP"| APP["your browser / apps"]
     SUP -.->|"health check every 2s"| XR
@@ -202,7 +202,7 @@ search rate limit (5,000/hr vs 60/hr unauthenticated):
 > placeholder token on purpose — replace it locally, not in the committed file.
 
 ```bash
-python test.py
+python WRAITH.py
 ```
 
 First run downloads Xray-core automatically (one-time, a few MB, cached in your
@@ -230,7 +230,7 @@ app or OS network settings yourself.
 
 ## Configuration and tuning
 
-Sensible defaults ship in [`test.py`](test.py). You rarely need to touch them, but
+Sensible defaults ship in [`WRAITH.py`](WRAITH.py). You rarely need to touch them, but
 if you want to trade responsiveness for stability (or vice-versa), these are the
 dials:
 
@@ -252,8 +252,8 @@ dials:
 Frame rate can be capped without editing anything via an environment variable:
 
 ```bash
-WRAITH_FPS=12 python test.py     # lower CPU on a slow terminal
-WRAITH_INTRO=0 python test.py    # skip the ghost cold-open at startup
+WRAITH_FPS=12 python WRAITH.py     # lower CPU on a slow terminal
+WRAITH_INTRO=0 python WRAITH.py    # skip the ghost cold-open at startup
 ```
 
 ---
@@ -261,7 +261,7 @@ WRAITH_INTRO=0 python test.py    # skip the ghost cold-open at startup
 ## Project layout
 
 ```
-test.py                  entry point, supervisor loop, health checks, live dashboard wiring
+WRAITH.py                  entry point, supervisor loop, health checks, live dashboard wiring
 ui.py                    terminal rendering (rich) — banner, panels, sparklines, server grid
 ghost.py                 startup cold-open: plays the real ghost animation as an ASCII film
 ghost_frames.py          the ghost animation frames (decoded from the source GIF, compressed)
@@ -275,12 +275,12 @@ requirements.txt         Python dependencies
 .env.example             token template — copy to .env (git-ignored)
 .gitignore               keeps secrets, caches and the runtime config out of git
 .github/workflows/       CI that builds the standalone Windows .exe on every release
-LICENSE                  MIT
+LICENSE                  BSD 3-Clause
 ```
 
 A file-by-file breakdown of what each module is responsible for:
 
-### `test.py` — the supervisor
+### `WRAITH.py` — the supervisor
 
 The brain. Boots the banner + startup sequence, loads your token, kicks off the
 scrape, then runs two async tasks forever: the **prober** (background ping loop)
@@ -418,6 +418,9 @@ Same address for both — they're on the same TRON network. Triple-check it
 against the QR code or address shown in your own wallet before sending
 anything; never trust an address purely because it's printed in a README.
 
+If WRAITH got you back online, a ⭐ on the repo helps other people find it —
+that's the cheapest way to support the project.
+
 ---
 
 ## Troubleshooting
@@ -443,7 +446,7 @@ build, it's a one-liner with [PyInstaller](https://pyinstaller.org/):
 
 ```bash
 pip install -r requirements.txt pyinstaller
-pyinstaller --onefile --name WRAITH --console --collect-all rich test.py
+pyinstaller --onefile --name WRAITH --console --collect-all rich WRAITH.py
 ```
 
 The result lands in `dist/WRAITH.exe`. The CI that does this on every GitHub Release
@@ -455,7 +458,8 @@ build it, and even that step is fully automated.
 
 ## Contributing
 
-Forks, issues and pull requests are all welcome — that's the entire point of the
+Forks, issues and pull requests are all welcome (see
+[CONTRIBUTING.md](CONTRIBUTING.md) for how to get set up) — that's the entire point of the
 project being open. Some directions that would genuinely help:
 
 - More scrape sources beyond GitHub code search
